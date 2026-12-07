@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>J.A.R.V.I.S.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hud-shell">
+    <!-- Top Status Header -->
+    <header class="hud-header">
+      <div class="brand">
+        <span class="brand-dot" id="brand-dot"></span>
+        <div>
+          <div class="brand-title">J.A.R.V.I.S.</div>
+          <div class="brand-sub" id="status-subtitle">INITIALIZING SYSTEMS...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="tag" id="mood-badge" title="Active Mood (tell JARVIS to change)">CLASSIC</span>
+        <button class="icon-btn" id="btn-memory" title="Memory & Tasks">MEM</button>
+        <button class="icon-btn" id="btn-settings" title="System Settings">SYS</button>
+      </div>
+    </header>
+
+    <!-- Capability Telemetry Pills -->
+    <section class="telemetry-bar">
+      <button class="pill" id="pill-wake" title="Wake Word">WAKE: --</button>
+      <button class="pill" id="pill-vision" title="Screen Vision">VISION: OFF</button>
+      <button class="pill" id="pill-touch" title="Phone Touch Control">TOUCH: OFF</button>
+      <button class="pill" id="pill-key" title="AI Brain Key">BRAIN: --</button>
+    </section>
+
+    <!-- Holographic Circular AI Visualizer -->
+    <section class="orb-stage">
+      <div class="orb-wrap" id="orb-tap-area" role="button" tabindex="0" aria-label="Tap to wake or interrupt JARVIS">
+        <canvas id="jarvis-orb" width="320" height="320"></canvas>
+        <div class="orb-center-label">
+          <div class="orb-state" id="orb-state-text">STANDBY</div>
+          <div class="orb-hint" id="orb-hint-text">Say "Hey Jarvis" or tap</div>
+        </div>
+      </div>
+      <div class="partial-transcript" id="partial-transcript"></div>
+    </section>
+
+    <!-- Quick Voice Controls -->
+    <section class="quick-controls">
+      <button class="ctrl-btn primary" id="btn-wake">Listen</button>
+      <button class="ctrl-btn" id="btn-sleep">Go to Sleep</button>
+      <button class="ctrl-btn danger" id="btn-stop">Stop</button>
+    </section>
+
+    <!-- AI-created reusable shortcuts -->
+    <section class="custom-features hidden" id="custom-features-section" aria-label="My custom features">
+      <div class="custom-features-heading">MY FEATURES</div>
+      <div class="custom-features-list" id="custom-features-list"></div>
+    </section>
+
+    <!-- Conversation & Action Feed -->
+    <main class="feed" id="chat-feed"></main>
+
+    <!-- Text Command Fallback -->
+    <footer class="composer">
+      <input
+        type="text"
+        id="text-input"
+        placeholder="Speak naturally or type anything..."
+        autocomplete="off"
+      />
+      <button class="send-btn" id="btn-send">SEND</button>
+    </footer>
+  </div>
+
+  <!-- Confirmation Overlay Modal -->
+  <div class="modal-backdrop hidden" id="confirm-modal">
+    <div class="modal-card">
+      <div class="modal-badge" id="confirm-risk">CONFIRMATION REQUIRED</div>
+      <h2 id="confirm-title">Confirm Action</h2>
+      <p id="confirm-detail"></p>
+      <div class="modal-actions">
+        <button class="ctrl-btn danger" id="btn-deny">Deny</button>
+        <button class="ctrl-btn primary" id="btn-approve">Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory & Tasks Drawer -->
+  <aside class="drawer hidden" id="drawer-memory">
+    <div class="drawer-header">
+      <h2>MEMORY &amp; TASKS</h2>
+      <button class="icon-btn" data-close="drawer-memory">CLOSE</button>
+    </div>
+    <div class="drawer-body">
+      <div class="section-block">
+        <h3>Save New Memory</h3>
+        <select id="mem-category">
+          <option value="preference">Preference</option>
+          <option value="project">Project</option>
+          <option value="instruction">Instruction</option>
+          <option value="routine">Routine</option>
+          <option value="fact">Fact</option>
+        </select>
+        <input type="text" id="mem-title" placeholder="Short title (e.g. Preferred language)" />
+        <textarea id="mem-content" rows="2" placeholder="Details JARVIS should always remember..."></textarea>
+        <button class="ctrl-btn primary full" id="btn-add-memory">Save Memory</button>
+      </div>
+
+      <div class="section-block">
+        <h3>Persistent Memories</h3>
+        <div id="memory-list" class="item-list"></div>
+      </div>
+
+      <div class="section-block">
+        <h3>Reminders, Tasks &amp; Notes</h3>
+        <div id="task-list" class="item-list"></div>
+      </div>
+
+      <div class="section-block">
+        <button class="ctrl-btn danger full" id="btn-clear-chat">Clear Conversation History</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- System Settings Drawer -->
+  <aside class="drawer hidden" id="drawer-settings">
+    <div class="drawer-header">
+      <h2>SYSTEM &amp; BRAIN</h2>
+      <button class="icon-btn" data-close="drawer-settings">CLOSE</button>
+    </div>
+    <div class="drawer-body">
+      <div class="section-block">
+        <h3>AI Brain Provider</h3>
+        <label>Provider</label>
+        <select id="set-provider">
+          <option value="gemini">Google Gemini (Free Tier + Vision)</option>
+          <option value="claude">Anthropic Claude</option>
+          <option value="openai_compat">OpenAI-Compatible (Groq / OpenRouter)</option>
+        </select>
+
+        <label>Model</label>
+        <input type="text" id="set-model" placeholder="e.g. gemini-2.5-flash" />
+
+        <div id="openai-url-wrap" class="hidden">
+          <label>Base URL</label>
+          <input type="text" id="set-baseurl" placeholder="https://api.groq.com/openai/v1" />
+        </div>
+
+        <label>API Key <span id="key-status-tag" class="tag"></span></label>
+        <input type="password" id="set-apikey" placeholder="Enter new API key (stored encrypted)" />
+
+        <label>Language Mode</label>
+        <select id="set-language">
+          <option value="bilingual_hi_en">Hindi + English Bilingual (Recommended)</option>
+          <option value="auto">Auto-Detect (Multilingual)</option>
+          <option value="en-IN">English (India)</option>
+          <option value="en-GB">English (UK - JARVIS)</option>
+          <option value="en-US">English (US)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="zh-CN">Chinese</option>
+          <option value="ar-SA">Arabic</option>
+        </select>
+
+        <label>JARVIS Mood (or just tell JARVIS anytime)</label>
+        <select id="set-mood">
+          <option value="classic_jarvis">Classic JARVIS (Iron Man British AI)</option>
+          <option value="friendly">Friendly &amp; Casual</option>
+          <option value="sarcastic">Sarcastic / Tony Stark Banter</option>
+          <option value="focused">Focused / Tactical Briefing</option>
+          <option value="energetic">Energetic / Upbeat</option>
+          <option value="mentor">Calm Mentor</option>
+          <option value="custom">Custom Style</option>
+        </select>
+
+        <label>Voice Calibration (Auto-picks British Male JARVIS)</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <select id="set-voice" style="flex:1">
+            <option value="">Auto (British JARVIS + Hindi)</option>
+          </select>
+          <button class="icon-btn" id="btn-test-voice" type="button">TEST</button>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="set-sfx" />
+          <span>Iron Man HUD sound chimes</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="set-wakeword" />
+          <span>Always-ready "Hey Jarvis" wake word</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="set-continuous" />
+          <span>Continuous conversation after reply</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="set-speak" />
+          <span>Speak responses aloud (TTS)</span>
+        </label>
+
+        <button class="ctrl-btn primary full" id="btn-save-settings">Save Brain Settings</button>
+      </div>
+
+      <div class="section-block">
+        <h3>Offline Wake-Word Engine (Vosk ~40 MB)</h3>
+        <p class="muted" id="wake-model-status">Checking offline wake model...</p>
+        <div class="progress-track hidden" id="wake-progress-wrap">
+          <div class="progress-fill" id="wake-progress-bar"></div>
+        </div>
+        <button class="ctrl-btn full" id="btn-download-wake">Download Offline Wake Model</button>
+      </div>
+
+      <div class="section-block">
+        <h3>JARVIS Self-Customization</h3>
+        <p class="muted">Tell JARVIS to change its HUD theme or layout. You can also ask it to create reusable feature buttons that run workflows supported by its existing tools.</p>
+        <p class="muted">Try: “Make your HUD emerald and compact” or “Create a Screen Check feature that summarizes my current screen.”</p>
+      </div>
+
+      <div class="section-block">
+        <h3>Android Permissions &amp; Services</h3>
+        <div class="perm-grid">
+          <button class="ctrl-btn" id="btn-perm-core">Mic &amp; Storage Permissions</button>
+          <button class="ctrl-btn" id="btn-perm-vision">Toggle Screen Vision</button>
+          <button class="ctrl-btn" id="btn-perm-access">Accessibility Control Settings</button>
+          <button class="ctrl-btn" id="btn-perm-battery">Unrestrict Battery Usage</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

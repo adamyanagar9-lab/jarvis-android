@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JARVIS</string>
+    <string name="accessibility_service_label">JARVIS Phone Control</string>
+    <string name="accessibility_service_description">Allows JARVIS to read visible screen elements, tap, scroll, type, and navigate apps on your behalf when instructed.</string>
+    <string name="notif_channel_service">JARVIS Background Voice Service</string>
+    <string name="notif_channel_reminders">JARVIS Reminders</string>
+</resources>
