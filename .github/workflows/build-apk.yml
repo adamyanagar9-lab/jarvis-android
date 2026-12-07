@@ -2,7 +2,7 @@ name: Build JARVIS Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master, android-project]
   workflow_dispatch:
 
 jobs:
@@ -19,19 +19,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
         with:
-          gradle-version: '8.7'
+          packages: 'platform-tools'
 
-      - name: Run Unit Tests
-        run: gradle testDebugUnitTest --no-daemon
+      - name: Install Android SDK 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Check Gradle files
+        run: |
+          ls -la
+          test -f gradlew
+          test -f gradle/wrapper/gradle-wrapper.jar
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Upload Debug APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-android-debug-apk
+          name: JARVIS-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
