@@ -475,7 +475,7 @@ object DeviceTools {
             .build()
         httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IllegalStateException("Website returned HTTP ${response.code}")
-            val contentType = response.header("Content-Type", "")
+            val contentType: String = response.header("Content-Type") ?: ""
             if (contentType.contains("application/octet-stream") || contentType.contains("application/zip") || contentType.contains("application/pdf")) {
                 throw IllegalArgumentException("This looks like a file, not a readable webpage. Use download_file instead.")
             }
